@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>โปร่งใส (ProngSai) — แพลตฟอร์มรับบริจาคโปร่งใสเชื่อมต่อ Slip2Go LINE OA</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: IBM Plex Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/common.css?v=4" />
+  <link rel="stylesheet" href="css/pages/overview.css?v=4" />
+  <link rel="stylesheet" href="css/pages/history.css?v=4" />
+  <link rel="stylesheet" href="css/pages/how-it-works.css?v=4" />
+  <link rel="stylesheet" href="css/tour.css?v=4" />
+</head>
+<body class="bg-white text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification (Bright Teal - Zero Black) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden items-center gap-2.5 bg-teal-700 text-white px-4 py-3 rounded-xl text-sm shadow-xl max-w-sm border border-teal-500/30">
+    <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-200 shrink-0" stroke-width="1.75"></i>
+    <span id="toast-message">ดำเนินการสำเร็จ</span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-teal-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-x-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-4 min-w-0 h-16">
+          <a href="#" onclick="switchTab(state.viewMode === 'donor' ? 'overview' : 'fund-portal'); return false;" class="flex items-center gap-2.5 shrink-0">
+            <div id="brand-logo-box" class="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center text-white transition-colors">
+              <i data-lucide="shield-check" class="w-5 h-5" stroke-width="1.5"></i>
+            </div>
+            <div class="leading-tight">
+              <div class="font-bold text-slate-800 text-base tracking-tight">โปร่งใส</div>
+              <div class="text-[10px] font-medium text-teal-700 uppercase tracking-wider -mt-0.5">ProngSai</div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Desktop Navigation: 5 Clean Unified Tabs -->
+        <nav id="nav-donor" class="hidden lg:flex order-3 w-full items-center justify-center gap-1.5 h-12 border-t border-slate-100">
+          <button data-tab="overview" onclick="switchTab('overview')" class="nav-tab h-full px-3.5 text-sm font-medium border-b-2 border-teal-600 text-teal-800 whitespace-nowrap transition-colors">
+            หน้าแรก
+          </button>
+          <button data-tab="campaigns" onclick="switchTab('campaigns')" class="nav-tab h-full px-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-teal-800 whitespace-nowrap transition-colors">
+            บริจาค
+          </button>
+          <button data-tab="history" onclick="switchTab('history')" class="nav-tab h-full px-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-teal-800 whitespace-nowrap transition-colors">
+            ประวัติของฉัน
+          </button>
+          <button data-tab="fund-portal" onclick="switchTab('fund-portal')" class="nav-tab h-full px-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-sky-700 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-3.5 h-3.5 text-sky-600"></i>
+            <span>เบิกจ่าย (เจ้าหน้าที่)</span>
+          </button>
+          <button data-tab="line-setup" onclick="switchTab('line-setup')" class="nav-tab h-full px-3.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-emerald-700 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full line-brand-bg hiw-pill-glow"></span>
+            <span>ตั้งค่า LINE OA</span>
+          </button>
+        </nav>
+
+        <!-- Desktop Navigation: FUND MANAGER VIEW (Unified) -->
+        <nav id="nav-admin" class="hidden order-3 w-full items-center justify-center gap-2 h-12 border-t border-slate-100">
+          <button data-tab="fund-portal" onclick="switchTab('fund-portal')" class="nav-tab h-full px-4 text-sm font-medium border-b-2 border-teal-600 text-teal-800 whitespace-nowrap transition-colors">
+            เบิกจ่าย (เจ้าหน้าที่)
+          </button>
+          <button data-tab="line-setup" onclick="switchTab('line-setup')" class="nav-tab h-full px-4 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-emerald-700 whitespace-nowrap transition-colors flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full line-brand-bg"></span>
+            <span>ตั้งค่า LINE OA</span>
+          </button>
+        </nav>
+
+        <!-- Right Controls: Tutorial & Account Switch -->
+        <div class="flex items-center gap-2 shrink-0 h-16">
+          <button id="tour-replay-btn" onclick="startTour(state.viewMode)" title="เปิดคู่มือแนะนำการใช้งาน" class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition-colors">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+            <i data-lucide="help-circle" class="w-3.5 h-3.5" stroke-width="1.75"></i>
+            <span class="hidden sm:inline">คู่มือใช้งาน</span>
+          </button>
+
+          <button onclick="openAuthDrawer('login')" id="auth-action-btn" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white transition-colors shadow-sm">
+            <i data-lucide="user-circle" class="w-4 h-4" stroke-width="1.75"></i>
+            <span id="auth-btn-label">คุณสมชาย</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tabs -->
+      <div class="flex lg:hidden flex-col gap-2 pb-2 pt-2 border-t border-slate-100">
+        <div id="mobile-tabs-donor" class="flex items-center gap-4 overflow-x-auto no-scrollbar">
+          <button data-tab="overview" onclick="switchTab('overview')" class="nav-tab-mobile text-xs font-semibold text-teal-700 whitespace-nowrap pb-1 border-b-2 border-teal-600">หน้าแรก</button>
+          <button data-tab="campaigns" onclick="switchTab('campaigns')" class="nav-tab-mobile text-xs font-medium text-slate-500 whitespace-nowrap pb-1 border-b-2 border-transparent">บริจาค</button>
+          <button data-tab="history" onclick="switchTab('history')" class="nav-tab-mobile text-xs font-medium text-slate-500 whitespace-nowrap pb-1 border-b-2 border-transparent">ประวัติของฉัน</button>
+          <button data-tab="fund-portal" onclick="switchTab('fund-portal')" class="nav-tab-mobile text-xs font-medium text-sky-700 whitespace-nowrap pb-1 border-b-2 border-transparent">เบิกจ่าย (เจ้าหน้าที่)</button>
+          <button data-tab="line-setup" onclick="switchTab('line-setup')" class="nav-tab-mobile text-xs font-medium text-emerald-700 whitespace-nowrap pb-1 border-b-2 border-transparent">ตั้งค่า LINE OA</button>
+        </div>
+        <div id="mobile-tabs-admin" class="hidden items-center gap-5 overflow-x-auto no-scrollbar">
+          <button data-tab="fund-portal" onclick="switchTab('fund-portal')" class="nav-tab-mobile text-xs font-semibold text-teal-700 whitespace-nowrap pb-1 border-b-2 border-teal-600">เบิกจ่าย (เจ้าหน้าที่)</button>
+          <button data-tab="line-setup" onclick="switchTab('line-setup')" class="nav-tab-mobile text-xs font-medium text-emerald-700 whitespace-nowrap pb-1 border-b-2 border-transparent">ตั้งค่า LINE OA</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Context Bar for Fund Manager Mode (Light Teal - Zero Black) -->
+  <div id="role-context-bar" class="hidden bg-teal-50 text-teal-900 border-b border-teal-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-600 text-white">โหมดกองทุนเปิดโครงการ</span>
+        <span id="role-bar-desc" class="text-teal-900"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="startTour('fund')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition-colors">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+          คู่มือกองทุน
+        </button>
+        <button onclick="switchViewMode('donor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white transition-colors">
+          กลับมุมมองผู้บริจาค
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="flex-1">
+    <div id="page-partials"></div>
+  </main>
+
+  <!-- Footer (Light Theme) -->
+  <footer class="border-t border-slate-200 bg-slate-50/70 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-teal-600" stroke-width="1.75"></i>
+        <span><strong class="text-slate-800">โปร่งใส (ProngSai)</strong> — แพลตฟอร์มรับบริจาคโปร่งใสเชื่อมต่อ PromptPay &amp; LINE OA</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="resetDemoData()" class="text-teal-700 hover:underline font-medium">รีเซ็ตข้อมูลเริ่มต้น</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== DRAWER: AUTH & ROLE SWITCH ==================== -->
+  <div id="auth-drawer" class="fixed inset-0 z-50 drawer-hidden pointer-events-none">
+    <div onclick="closeAuthDrawer()" class="drawer-backdrop absolute inset-0 backdrop-blur-[2px]" style="background: rgba(13, 148, 136, 0.22);"></div>
+    <div class="drawer-panel pointer-events-auto absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col border-l border-teal-100">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h3 class="text-base font-bold text-slate-800">สลับมุมมอง / บัญชีผู้ใช้</h3>
+        <button onclick="closeAuthDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-6 pt-4 border-b border-slate-200 flex gap-6">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="pb-3 text-sm font-semibold border-b-2 border-teal-600 text-teal-800">สลับสิทธิ์ / เข้าสู่ระบบ</button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="pb-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-teal-800">สมัครสมาชิกใหม่</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-6">
+        <!-- Quick Role Switcher (2 Clear Roles) -->
+        <div class="mb-6 pb-6 border-b border-slate-200">
+          <div class="text-xs font-semibold text-teal-700 uppercase tracking-wider mb-3">เลือกมุมมองที่ต้องการใช้งาน</div>
+          <div class="space-y-2.5">
+            <button onclick="quickLogin('donor', 'คุณสมชาย ใจดี')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-teal-200 bg-teal-50/40 hover:border-teal-500 hover:bg-teal-50 text-left transition-colors">
+              <div>
+                <div class="text-sm font-bold text-slate-800">ผู้บริจาค / ประชาชน (Donor)</div>
+                <div class="text-xs text-slate-600 mt-0.5">ดูโครงการ, บริจาค PromptPay/LINE และรับแจ้งเตือนใน LINE</div>
+              </div>
+              <span class="text-xs font-semibold text-teal-700 shrink-0 ml-2">เลือก &rarr;</span>
+            </button>
+            <button onclick="quickLogin('fund', 'มูลนิธิร่วมใจบรรเทาสาธารณภัย')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-sky-200 bg-sky-50/40 hover:border-sky-500 hover:bg-sky-50 text-left transition-colors">
+              <div>
+                <div class="text-sm font-bold text-slate-800">กองทุนเปิดโครงการ (Fund Manager)</div>
+                <div class="text-xs text-slate-600 mt-0.5">เบิกเงินไปใช้จัดซื้อได้สะดวก พร้อมส่งหลักฐานเข้า LINE ผู้บริจาค</div>
+              </div>
+              <span class="text-xs font-semibold text-sky-700 shrink-0 ml-2">เลือก &rarr;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Standard Login Form -->
+        <div id="auth-form-login" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">อีเมล หรือ เบอร์โทรศัพท์</label>
+            <input id="login-email" type="text" value="somchai@prongsai.th" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">รหัสผ่าน</label>
+            <input type="password" value="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600" />
+          </div>
+          <button onclick="submitAuthForm('login')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors">
+            เข้าสู่ระบบ
+          </button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="auth-form-register" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล หรือ ชื่อกองทุน *</label>
+            <input id="reg-name" type="text" placeholder="เช่น คุณกานดา สุขใจ" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">อีเมล *</label>
+            <input id="reg-email" type="email" placeholder="example@email.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทผู้ใช้งาน</label>
+            <select id="reg-role" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600 bg-white">
+              <option value="donor">ผู้บริจาค / ประชาชนทั่วไป (Donor)</option>
+              <option value="fund">กองทุนเปิดโครงการ (Fund Manager)</option>
+            </select>
+          </div>
+          <button onclick="submitAuthForm('register')" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-colors">
+            สมัครสมาชิกและเข้าสู่ระบบ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: DONATION (PROMPTPAY & LINE OA) ==================== -->
+  <div id="donation-drawer" class="fixed inset-0 z-50 drawer-hidden pointer-events-none">
+    <div onclick="closeDonationDrawer()" class="drawer-backdrop absolute inset-0 backdrop-blur-[2px]" style="background: rgba(13, 148, 136, 0.22);"></div>
+    <div class="drawer-panel pointer-events-auto absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col border-l border-teal-100">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">ร่วมบริจาคให้โครงการ</h3>
+          <p class="text-xs text-teal-700 mt-0.5">บันทึก Hash Chain และแจ้งความคืบหน้าผ่าน LINE OA</p>
+        </div>
+        <button onclick="closeDonationDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-6 py-6">
+        <!-- Step 1 -->
+        <div id="donate-step-1">
+          <div class="text-xs font-medium text-slate-500 mb-1.5">โครงการที่บริจาค</div>
+          <select id="donate-campaign-select" onchange="updateLinePreview()" class="w-full px-3 py-2.5 text-sm font-medium border border-slate-200 rounded-lg bg-slate-50 focus:outline-none focus:border-teal-600 mb-5"></select>
+
+          <label class="block text-sm font-medium text-slate-700 mb-2.5">เลือกจำนวนเงินบริจาค (บาท)</label>
+          <div class="grid grid-cols-4 gap-2 mb-3">
+            <button onclick="selectAmount(100)" class="amt-btn py-2.5 rounded-lg border border-slate-200 text-sm font-semibold tabular-nums hover:border-teal-600">฿100</button>
+            <button onclick="selectAmount(500)" class="amt-btn py-2.5 rounded-lg border border-teal-600 bg-teal-50 text-teal-800 text-sm font-semibold tabular-nums">฿500</button>
+            <button onclick="selectAmount(1000)" class="amt-btn py-2.5 rounded-lg border border-slate-200 text-sm font-semibold tabular-nums hover:border-teal-600">฿1,000</button>
+            <button onclick="selectAmount(5000)" class="amt-btn py-2.5 rounded-lg border border-slate-200 text-sm font-semibold tabular-nums hover:border-teal-600">฿5,000</button>
+          </div>
+          <div class="relative mb-5">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-medium">฿</span>
+            <input id="custom-amount" type="number" min="1" value="500" oninput="state.donationAmount = parseInt(this.value,10)||0; updateLinePreview();" class="w-full pl-8 pr-4 py-3 text-lg font-bold tabular-nums border border-slate-300 rounded-xl focus:outline-none focus:border-teal-600" />
+          </div>
+
+          <!-- e-Donation with PDPA Masking -->
+          <div class="pt-4 border-t border-slate-200 mb-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-semibold text-slate-800">ใช้สิทธิ์ลดหย่อนภาษี e-Donation</div>
+                <div class="text-xs text-slate-500">ปกปิดเลขบัตรประชาชน (PDPA Masking)</div>
+              </div>
+              <button id="edonation-toggle" type="button" onclick="toggleEDonation()" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 transition-colors">
+                <span id="edonation-knob" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+              </button>
+            </div>
+            <div id="thai-id-field" class="hidden mt-3">
+              <label class="block text-xs font-medium text-slate-600 mb-1">เลขประจำตัวประชาชน 13 หลัก (จะแสดงเป็น Masking)</label>
+              <input id="thai-id-input" type="text" maxlength="13" placeholder="1909900123456" class="w-full px-3.5 py-2 text-sm tabular-nums border border-slate-200 rounded-lg focus:outline-none focus:border-teal-600" />
+            </div>
+          </div>
+
+          <!-- Payment Channel Tabs -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-teal-50/70 border border-teal-100 mb-5">
+            <button id="pay-tab-promptpay" type="button" onclick="switchPaymentChannel('promptpay')" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-white text-teal-800 shadow-sm transition-all">
+              PromptPay (พร้อมใช้)
+            </button>
+            <button id="pay-tab-line" type="button" onclick="switchPaymentChannel('line')" class="py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 flex items-center justify-center gap-1.5 transition-all">
+              <span class="w-2 h-2 rounded-full line-brand-bg"></span>
+              <span>LINE OA (เร็วๆ นี้)</span>
+            </button>
+          </div>
+
+          <div id="pay-panel-promptpay">
+            <button onclick="goToQRStep()" class="w-full py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition-colors">
+              สร้าง QR Code พร้อมเพย์
+            </button>
+          </div>
+
+          <div id="pay-panel-line" class="hidden space-y-3">
+            <div class="rounded-xl border border-emerald-200 overflow-hidden bg-white shadow-sm">
+              <div class="line-brand-bg text-white px-3.5 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-white text-emerald-700 text-[10px] font-bold flex items-center justify-center">LINE</span>
+                  <div class="text-xs font-bold">โปร่งใส OA + Slip2Go Bot</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20">Slip2Go LINE OA</span>
+              </div>
+              <div class="line-chat-bg p-3.5 text-xs space-y-2.5">
+                <div class="bg-white rounded-xl border border-emerald-100 p-3 space-y-1.5 shadow-sm">
+                  <div class="font-bold text-slate-800">ขั้นตอนบริจาคผ่าน LINE OA + Slip2Go</div>
+                  <div class="text-slate-600 leading-relaxed">
+                    โครงการ: <strong id="line-preview-camp" class="text-slate-800">-</strong><br/>
+                    ยอดโอน: <strong id="line-preview-amt" class="text-emerald-700 tabular-nums">฿500</strong>
+                  </div>
+                  <div class="pt-1.5 border-t border-slate-100 text-[11px] text-slate-500">
+                    1. โอนเข้าบัญชีพร้อมเพย์โครงการ &rarr; 2. ส่งรูปสลิปเข้าแชท LINE OA &rarr; 3. <strong>Slip2Go</strong> ตรวจสลิปปลอม/ซ้ำกับธนาคารทันที &rarr; 4. บันทึก Hash Chain
+                  </div>
+                </div>
+                <div id="line-slip2go-chat" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <div class="text-[11px] font-semibold text-slate-600">ทดลองส่งรูปสลิปเข้าแชท LINE OA ให้ Slip2Go ตรวจ:</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="simulateSlip2GoTest('valid')" class="py-2.5 px-3 rounded-xl line-brand-bg hover:opacity-95 text-white font-semibold text-xs transition-opacity flex items-center justify-center gap-1.5 sm:col-span-3">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>ส่งสลิปจริง (Slip2Go ผ่าน ✓ &rarr; บันทึก Hash Chain)</span>
+              </button>
+              <button type="button" onclick="simulateSlip2GoTest('duplicate')" class="py-2 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-[11px] transition-colors">
+                ทดสอบสลิปซ้ำ
+              </button>
+              <button type="button" onclick="simulateSlip2GoTest('fake')" class="py-2 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-[11px] transition-colors sm:col-span-2">
+                ทดสอบสลิปปลอม / บัญชีไม่ตรง
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: QR -->
+        <div id="donate-step-2" class="hidden text-center">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-800 text-xs font-semibold mb-4 border border-sky-200">
+            PromptPay &bull; Thai QR Payment
+          </div>
+          <div class="mx-auto w-52 h-52 p-3 rounded-xl border border-teal-200 bg-white">
+            <svg viewBox="0 0 120 120" class="w-full h-full text-teal-800" fill="currentColor">
+              <rect x="6" y="6" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="14" y="14" width="16" height="16" rx="1"/>
+              <rect x="82" y="6" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="90" y="14" width="16" height="16" rx="1"/>
+              <rect x="6" y="82" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="14" y="90" width="16" height="16" rx="1"/>
+              <rect x="46" y="8" width="6" height="6"/><rect x="58" y="8" width="6" height="6"/><rect x="70" y="14" width="6" height="6"/>
+              <rect x="46" y="20" width="6" height="12"/><rect x="58" y="26" width="12" height="6"/>
+              <rect x="8" y="46" width="12" height="6"/><rect x="26" y="46" width="6" height="12"/><rect x="40" y="46" width="12" height="6"/>
+              <rect x="58" y="58" width="14" height="14" rx="2" fill="#06C755"/>
+              <rect x="78" y="60" width="6" height="12"/><rect x="92" y="60" width="18" height="6"/>
+              <rect x="46" y="82" width="12" height="6"/><rect x="64" y="82" width="6" height="18"/><rect x="78" y="82" width="12" height="6"/>
+              <rect x="98" y="82" width="12" height="12"/><rect x="46" y="98" width="6" height="12"/><rect x="82" y="98" width="12" height="12"/>
+            </svg>
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-slate-500">ยอดที่ต้องชำระ</div>
+            <div id="qr-amount-display" class="text-3xl font-bold text-slate-800 tabular-nums">฿500.00</div>
+          </div>
+          <div class="mt-6 space-y-2.5">
+            <button onclick="simulatePaymentSuccess()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              จำลองการโอนเงินสำเร็จ
+            </button>
+            <button onclick="backToStep1()" class="w-full py-2 text-sm text-slate-500 hover:text-teal-700">แก้ไขข้อมูล</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Receipt -->
+        <div id="donate-step-3" class="hidden text-center py-2">
+          <div class="mx-auto w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center animate-pop mb-4">
+            <i data-lucide="check-circle-2" class="w-10 h-10" stroke-width="1.5"></i>
+          </div>
+          <h4 class="text-xl font-bold text-slate-800">บริจาคสำเร็จ!</h4>
+          <p class="text-sm text-slate-600 mt-1">บันทึกเข้า Hash Chain และฝากเข้าบัญชีโครงการเรียบร้อย</p>
+          <div class="mt-6 py-4 border-y border-slate-200 text-left space-y-2.5 text-sm">
+            <div class="flex justify-between"><span class="text-slate-500">จำนวนเงิน</span><span id="receipt-amount" class="font-bold tabular-nums text-teal-800">฿500.00</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">ข้อมูลผู้บริจาค (PDPA)</span><span id="receipt-pdpa" class="font-mono text-xs text-slate-700">-</span></div>
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-xs text-slate-500 mb-1">Hash Chain Reference</div>
+              <div class="flex items-center justify-between gap-2 bg-teal-50/50 px-3 py-2 rounded-lg border border-teal-200">
+                <code id="receipt-hash" class="text-[11px] text-teal-900 truncate">0x...</code>
+                <button onclick="copyText(document.getElementById('receipt-hash').dataset.full, 'คัดลอก Hash แล้ว')" class="text-teal-700 text-xs font-semibold shrink-0">คัดลอก</button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 space-y-2.5">
+            <button onclick="closeDonationDrawer(); switchTab('history');" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm">ดูประวัติการบริจาคของฉัน</button>
+            <button onclick="closeDonationDrawer(); switchTab('campaigns');" class="w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-sm font-semibold text-teal-800">กลับไปหน้าโครงการ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SPOTLIGHT TOUR ROOT ==================== -->
+  <div id="tour-root" class="hidden" aria-hidden="true">
+    <div id="tour-click-shield"></div>
+    <div id="tour-spotlight"></div>
+    <div id="tour-popover" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="tour-step-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">ขั้นตอน 1/4</span>
+        <button onclick="endTour(true)" class="text-xs text-slate-400 hover:text-teal-700 font-medium">ข้ามคู่มือ</button>
+      </div>
+      <h4 id="tour-title" class="text-sm font-bold text-slate-800"></h4>
+      <p id="tour-desc" class="mt-1.5 text-xs text-slate-600 leading-relaxed"></p>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="tour-prev-btn" onclick="prevTourStep()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-teal-50">ย้อนกลับ</button>
+        <button id="tour-next-btn" onclick="nextTourStep()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white">ถัดไป &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script src="js/page-partials.js?v=4"></script>
+  <script src="js/page-loader.js?v=4"></script>
+  <script src="js/how-it-works.js?v=4"></script>
+  <script src="js/tour.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>

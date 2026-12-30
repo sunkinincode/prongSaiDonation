@@ -1,0 +1,22 @@
+body {
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
+  background-color: #FFFFFF;
+  color: #1E293B;
+  -webkit-font-smoothing: antialiased;
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.drawer-backdrop { transition: opacity 0.25s ease; }
+.drawer-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.drawer-hidden .drawer-backdrop { opacity: 0; pointer-events: none; }
+.drawer-hidden .drawer-panel { transform: translateX(100%); }
+.drawer-open .drawer-backdrop { opacity: 1; pointer-events: auto; }
+.drawer-open .drawer-panel { transform: translateX(0); }
+.accordion-content { display: none; }
+.accordion-content.expanded { display: table-row; }
+@keyframes slideFadeIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.tab-section:not(.hidden) { animation: slideFadeIn 0.28s ease-out; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
